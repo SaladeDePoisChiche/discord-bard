@@ -61,8 +61,8 @@ const extension = (key: string) => key.slice(key.lastIndexOf(".") + 1).toLowerCa
 /** « Forêt » et « foret » désignent la même ambiance. */
 const normalize = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 
-/** Anciens dossiers, regroupés dans une seule carte. */
-const MERGED: Record<string, string> = { foret: "exploration", grotte: "exploration" };
+/** Anciens noms de dossiers, toujours acceptés. */
+const MERGED: Record<string, string> = { foret: "exploration", grotte: "exploration", nuit: "situations" };
 
 async function library(env: AppEnv): Promise<Response> {
   const moods: Record<string, Track[]> = {};
