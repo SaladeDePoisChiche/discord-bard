@@ -14,7 +14,9 @@ body[data-a=combat]{--bg:#200b0d;--bar:#351215;--glow:#ff8a66}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font:500 30px/1 "Bard Title",Georgia,serif;margin:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+/* Le contour de sélection ne sert qu'à la navigation au clavier. */
+button,#list-title,#list{outline:none}
+.keyboard button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #out{display:flex;background:var(--bar);border-radius:24px;padding:3px;transition:background .7s}
 #out button{min-height:44px;padding:0 15px;border-radius:22px;font-size:15px;font-weight:500;color:var(--soft)}
 #out [aria-pressed=true]{background:var(--ink);color:#1a1312}

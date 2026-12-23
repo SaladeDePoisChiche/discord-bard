@@ -212,7 +212,7 @@ function fillList(id, group = "") {
   $("list-back").hidden = !group;
   $("list-back").onclick = () => {
     fillList(id);
-    $("groups").firstElementChild?.focus();
+    $("list-title").focus();
   };
 
   $("groups").replaceChildren(...groups.map((name) => {
@@ -221,7 +221,7 @@ function fillList(id, group = "") {
     return groupButton(id, name, current ? state : `${count} ${count > 1 ? "morceaux" : "morceau"}`, current, () => {
       fillList(id, name);
       $("list-body").scrollTop = 0;
-      $("list-back").focus();
+      $("list-title").focus();
     });
   }));
 
@@ -247,6 +247,7 @@ function openList(id, group) {
   fillList(id, group);
   expandList(false);
   $("list").showModal();
+  $("list-title").focus(); // sinon le navigateur sélectionne le premier bouton
   $("list-body").scrollTop = 0;
 }
 
@@ -289,6 +290,9 @@ async function loadLibrary() {
   render();
   return true;
 }
+
+addEventListener("keydown", () => document.documentElement.classList.add("keyboard"));
+addEventListener("pointerdown", () => document.documentElement.classList.remove("keyboard"));
 
 for (const card of cards) card.addEventListener("click", () => choose(card.id));
 $("play").addEventListener("click", toggle);
