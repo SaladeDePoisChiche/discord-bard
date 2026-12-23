@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 const audio = $("audio");
 const cards = [...document.querySelectorAll(".card")];
 const MAX_FAILURES = 3;
+// Scènes trop différentes pour en lancer une d'office : la carte ouvre sa liste.
+const LIST_FIRST = new Set(["situations"]);
 const PLAY = "M7 4l13 8-13 8z";
 const PAUSE = "M6 4h4v16H6zM14 4h4v16h-4z";
 
@@ -93,8 +95,8 @@ function skip() {
   next();
 }
 
-/** Lance un morceau précis, là où il s'était arrêté. */
-function pick(chosen) {
+/** Lance un morceau précis d'une ambiance, là où il s'était arrêté. */
+function pick(chosen, id) {
   if (chosen.url === track?.url) {
     if (audio.paused) toggle();
     return;
@@ -102,6 +104,10 @@ function pick(chosen) {
   remember();
   failures = 0;
   notice = "";
+  if (id !== mood) {
+    mood = id;
+    deck = shuffle(tracksOf(id));
+  }
   deck = deck.filter((t) => t.url !== chosen.url);
   start(chosen);
 }
@@ -124,10 +130,15 @@ function start(newTrack, time = positions[newTrack.url] ?? 0) {
 }
 
 function choose(id) {
-  if (id === mood) return; // évite une coupure accidentelle
+  const listFirst = LIST_FIRST.has(id);
+  if (id === mood && !listFirst) return; // évite une coupure accidentelle
   if (!tracksOf(id).length) {
     say(`Aucun morceau dans « ${label(id)} »`);
     loadLibrary();
+    return;
+  }
+  if (listFirst) {
+    openList(id); // la musique en cours continue jusqu'au choix
     return;
   }
   remember();
@@ -153,11 +164,11 @@ function progress({ url }) {
   return minutes < 60 ? `Reprend à ${minutes} min` : `Reprend à ${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
 }
 
-function openList() {
-  $("list-title").textContent = label(mood);
-  const sorted = [...tracksOf(mood)].sort((a, b) => a.title.localeCompare(b.title, "fr", { numeric: true }));
+function openList(id) {
+  $("list-title").textContent = label(id);
+  const sorted = [...tracksOf(id)].sort((a, b) => a.title.localeCompare(b.title, "fr", { numeric: true }));
   $("tracks").replaceChildren(...sorted.map((item) => {
-    const current = item.url === track.url;
+    const current = item.url === track?.url;
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = item.title;
@@ -166,7 +177,7 @@ function openList() {
     if (detail) button.append(Object.assign(document.createElement("small"), { textContent: detail }));
     button.addEventListener("click", () => {
       $("list").close();
-      pick(item);
+      pick(item, id);
     });
     const row = document.createElement("li");
     row.append(button);
@@ -218,7 +229,7 @@ async function loadLibrary() {
 for (const card of cards) card.addEventListener("click", () => choose(card.id));
 $("play").addEventListener("click", toggle);
 $("next").addEventListener("click", skip);
-$("now").addEventListener("click", openList);
+$("now").addEventListener("click", () => openList(mood));
 $("list-close").addEventListener("click", () => $("list").close());
 $("list").addEventListener("click", (event) => {
   if (event.target === $("list")) $("list").close(); // toucher en dehors
