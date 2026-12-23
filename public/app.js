@@ -12,6 +12,23 @@ let deck = []; // morceaux restants avant de remélanger
 let failures = 0;
 let notice = "";
 let noticeTimer;
+let pendingTime = null; // position à rejoindre dès que le fichier est prêt
+
+// Où en est chaque ambiance : { taverne: { url, time } }. Gardé d'une partie à l'autre.
+const PLACES = "bard-places";
+let places = {};
+try {
+  places = JSON.parse(localStorage.getItem(PLACES)) ?? {};
+} catch {}
+
+function remember() {
+  // Fichier pas chargé (coupure réseau) : la position lue vaudrait 0.
+  if (!track || (pendingTime === null && !audio.readyState)) return;
+  places[mood] = { url: track.url, time: pendingTime ?? audio.currentTime };
+  try {
+    localStorage.setItem(PLACES, JSON.stringify(places));
+  } catch {}
+}
 
 const label = (id) => $(id).querySelector("b").textContent;
 const tracksOf = (id) => moods[id] ?? [];
@@ -62,10 +79,15 @@ function next() {
     if (deck.length > 1 && deck.at(-1).url === track?.url) deck.unshift(deck.pop());
   }
   const upcoming = deck.pop();
-  if (!upcoming) return;
-  track = upcoming;
+  if (upcoming) start(upcoming);
+}
+
+function start(newTrack, time = 0) {
+  track = newTrack;
+  pendingTime = time;
   audio.src = track.url;
   resume();
+  remember();
   if ("mediaSession" in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
@@ -84,17 +106,21 @@ function choose(id) {
     loadLibrary();
     return;
   }
+  remember();
   mood = id;
-  deck = [];
   failures = 0;
   notice = "";
-  next();
+  const place = places[id];
+  const last = tracksOf(id).find((t) => t.url === place?.url);
+  deck = shuffle(tracksOf(id).filter((t) => t !== last));
+  if (last) start(last, place.time);
+  else next();
 }
 
 function toggle() {
   if (!track) return;
   if (!audio.paused) audio.pause();
-  else if (audio.error) next();
+  else if (audio.error) start(track, places[mood].time);
   else resume();
 }
 
@@ -143,15 +169,25 @@ $("next").addEventListener("click", next);
 
 audio.addEventListener("ended", next);
 audio.addEventListener("play", render);
-audio.addEventListener("pause", render);
-audio.addEventListener("playing", () => { failures = 0; });
+audio.addEventListener("pause", () => { if (!audio.error) remember(); render(); });
+audio.addEventListener("loadedmetadata", () => {
+  if (pendingTime) audio.currentTime = pendingTime;
+  pendingTime = null;
+});
+audio.addEventListener("timeupdate", () => {
+  if (pendingTime === null && Math.abs(audio.currentTime - (places[mood]?.time ?? 0)) > 5) remember();
+});
+addEventListener("pagehide", () => { if (!audio.error) remember(); });
+audio.addEventListener("playing", () => { failures = 0; notice = ""; render(); });
 audio.addEventListener("error", async () => {
   const failed = track;
   failures++;
   // Recharger la liste repère aussi une session expirée ou une coupure réseau.
   const ok = await loadLibrary();
   if (track !== failed) return;
-  if (ok && failures < MAX_FAILURES) next();
+  // D'abord réessayer au même endroit (coupure réseau), puis passer au suivant.
+  if (ok && failures === 1) start(failed, places[mood].time);
+  else if (ok && failures < MAX_FAILURES) next();
   else {
     audio.pause();
     say("Lecture impossible");
