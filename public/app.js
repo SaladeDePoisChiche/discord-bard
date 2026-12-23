@@ -14,19 +14,22 @@ let notice = "";
 let noticeTimer;
 let pendingTime = null; // position à rejoindre dès que le fichier est prêt
 
-// Où en est chaque ambiance : { taverne: { url, time } }. Gardé d'une partie à l'autre.
-const PLACES = "bard-places";
-let places = {};
+// Gardé d'une partie à l'autre : la position de chaque morceau (par adresse),
+// et le dernier morceau joué dans chaque ambiance.
+const STORAGE = "bard-positions";
+let positions = {};
+let lastPlayed = {};
 try {
-  places = JSON.parse(localStorage.getItem(PLACES)) ?? {};
+  ({ positions = {}, lastPlayed = {} } = JSON.parse(localStorage.getItem(STORAGE)) ?? {});
 } catch {}
 
 function remember() {
   // Fichier pas chargé (coupure réseau) : la position lue vaudrait 0.
   if (!track || (pendingTime === null && !audio.readyState)) return;
-  places[mood] = { url: track.url, time: pendingTime ?? audio.currentTime };
+  positions[track.url] = pendingTime ?? audio.currentTime;
+  lastPlayed[mood] = track.url;
   try {
-    localStorage.setItem(PLACES, JSON.stringify(places));
+    localStorage.setItem(STORAGE, JSON.stringify({ positions, lastPlayed }));
   } catch {}
 }
 
@@ -48,7 +51,7 @@ function render() {
   $("status").textContent = notice || (track && !playing ? "En pause" : "Sur le téléphone");
   $("play-icon").setAttribute("d", playing ? PAUSE : PLAY);
   $("play").setAttribute("aria-label", playing ? "Pause" : "Lecture");
-  $("play").disabled = $("next").disabled = !track;
+  $("play").disabled = $("next").disabled = $("now").disabled = !track;
 }
 
 function say(text) {
@@ -79,10 +82,31 @@ function next() {
     if (deck.length > 1 && deck.at(-1).url === track?.url) deck.unshift(deck.pop());
   }
   const upcoming = deck.pop();
-  if (upcoming) start(upcoming);
+  if (!upcoming) return;
+  // Seul dans son ambiance, le morceau repart du début.
+  if (upcoming.url === track?.url) start(upcoming, 0);
+  else start(upcoming);
 }
 
-function start(newTrack, time = 0) {
+function skip() {
+  remember();
+  next();
+}
+
+/** Lance un morceau précis, là où il s'était arrêté. */
+function pick(chosen) {
+  if (chosen.url === track?.url) {
+    if (audio.paused) toggle();
+    return;
+  }
+  remember();
+  failures = 0;
+  notice = "";
+  deck = deck.filter((t) => t.url !== chosen.url);
+  start(chosen);
+}
+
+function start(newTrack, time = positions[newTrack.url] ?? 0) {
   track = newTrack;
   pendingTime = time;
   audio.src = track.url;
@@ -110,22 +134,50 @@ function choose(id) {
   mood = id;
   failures = 0;
   notice = "";
-  const place = places[id];
-  const last = tracksOf(id).find((t) => t.url === place?.url);
+  const last = tracksOf(id).find((t) => t.url === lastPlayed[id]);
   deck = shuffle(tracksOf(id).filter((t) => t !== last));
-  if (last) start(last, place.time);
+  if (last) start(last);
   else next();
 }
 
 function toggle() {
   if (!track) return;
   if (!audio.paused) audio.pause();
-  else if (audio.error) start(track, places[mood].time);
+  else if (audio.error) start(track);
   else resume();
+}
+
+function progress({ url }) {
+  const minutes = Math.floor((positions[url] ?? 0) / 60);
+  if (!minutes) return "";
+  return minutes < 60 ? `Reprend à ${minutes} min` : `Reprend à ${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
+}
+
+function openList() {
+  $("list-title").textContent = label(mood);
+  const sorted = [...tracksOf(mood)].sort((a, b) => a.title.localeCompare(b.title, "fr", { numeric: true }));
+  $("tracks").replaceChildren(...sorted.map((item) => {
+    const current = item.url === track.url;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = item.title;
+    button.setAttribute("aria-current", current);
+    const detail = current ? (audio.paused ? "En pause" : "En cours") : progress(item);
+    if (detail) button.append(Object.assign(document.createElement("small"), { textContent: detail }));
+    button.addEventListener("click", () => {
+      $("list").close();
+      pick(item);
+    });
+    const row = document.createElement("li");
+    row.append(button);
+    return row;
+  }));
+  $("list").showModal();
 }
 
 function showLogin(message = "") {
   audio.pause();
+  $("list").close();
   $("app").hidden = true;
   $("login").hidden = false;
   $("login-error").textContent = message;
@@ -165,9 +217,17 @@ async function loadLibrary() {
 
 for (const card of cards) card.addEventListener("click", () => choose(card.id));
 $("play").addEventListener("click", toggle);
-$("next").addEventListener("click", next);
+$("next").addEventListener("click", skip);
+$("now").addEventListener("click", openList);
+$("list-close").addEventListener("click", () => $("list").close());
+$("list").addEventListener("click", (event) => {
+  if (event.target === $("list")) $("list").close(); // toucher en dehors
+});
 
-audio.addEventListener("ended", next);
+audio.addEventListener("ended", () => {
+  positions[track.url] = 0;
+  next();
+});
 audio.addEventListener("play", render);
 audio.addEventListener("pause", () => { if (!audio.error) remember(); render(); });
 audio.addEventListener("loadedmetadata", () => {
@@ -175,7 +235,7 @@ audio.addEventListener("loadedmetadata", () => {
   pendingTime = null;
 });
 audio.addEventListener("timeupdate", () => {
-  if (pendingTime === null && Math.abs(audio.currentTime - (places[mood]?.time ?? 0)) > 5) remember();
+  if (pendingTime === null && Math.abs(audio.currentTime - (positions[track?.url] ?? 0)) > 5) remember();
 });
 addEventListener("pagehide", () => { if (!audio.error) remember(); });
 audio.addEventListener("playing", () => { failures = 0; notice = ""; render(); });
@@ -186,7 +246,7 @@ audio.addEventListener("error", async () => {
   const ok = await loadLibrary();
   if (track !== failed) return;
   // D'abord réessayer au même endroit (coupure réseau), puis passer au suivant.
-  if (ok && failures === 1) start(failed, places[mood].time);
+  if (ok && failures === 1) start(failed);
   else if (ok && failures < MAX_FAILURES) next();
   else {
     audio.pause();
@@ -197,7 +257,7 @@ audio.addEventListener("error", async () => {
 if ("mediaSession" in navigator) {
   navigator.mediaSession.setActionHandler("play", toggle);
   navigator.mediaSession.setActionHandler("pause", () => audio.pause());
-  navigator.mediaSession.setActionHandler("nexttrack", next);
+  navigator.mediaSession.setActionHandler("nexttrack", skip);
 }
 
 // De nouveaux mp3 ont pu être ajoutés pendant que l'appli était en arrière-plan.

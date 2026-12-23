@@ -120,14 +120,21 @@
     </button>
   </main>
   <footer>
-    <div id="now" aria-live="polite">
-      <div id="track">Choisis une ambiance</div>
-      <div id="status">Sur le téléphone</div>
-    </div>
+    <button id="now" type="button" aria-haspopup="dialog" disabled>
+      <span id="track">Choisis une ambiance</span>
+      <span id="status" aria-live="polite">Sur le téléphone</span>
+    </button>
     <button id="play" type="button" aria-label="Lecture" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4l13 8-13 8z"/></svg></button>
     <button id="next" type="button" aria-label="Morceau suivant" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l12 8-12 8zM17 4h3v16h-3z"/></svg></button>
   </footer>
 </div>
+<dialog id="list" aria-labelledby="list-title">
+  <div class="list-head">
+    <h2 id="list-title"></h2>
+    <button id="list-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <ul id="tracks"></ul>
+</dialog>
 <audio id="audio" preload="auto"></audio>
 <script type="module" src="/app.js"></script>
 </body>
