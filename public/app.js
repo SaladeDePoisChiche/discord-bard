@@ -235,10 +235,7 @@ $("list").addEventListener("click", (event) => {
   if (event.target === $("list")) $("list").close(); // toucher en dehors
 });
 
-audio.addEventListener("ended", () => {
-  positions[track.url] = 0;
-  next();
-});
+// Pas d'événement "ended" : chaque morceau tourne en boucle (attribut loop).
 audio.addEventListener("play", render);
 audio.addEventListener("pause", () => { if (!audio.error) remember(); render(); });
 audio.addEventListener("loadedmetadata", () => {
