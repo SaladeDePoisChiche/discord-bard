@@ -60,11 +60,17 @@ footer svg{width:24px;height:24px;fill:currentColor}
 #login button{min-height:52px;border-radius:12px;background:var(--ink);color:#1a1312;font-weight:600}
 #login p{margin:0;min-height:3em;color:#ffb39e}
 
-#list{width:100%;max-width:560px;max-height:75%;margin:auto auto 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+/* Hauteur fixe : celle de la vue avec les deux boutons illustrés. */
+#list{--foot:max(18px,env(safe-area-inset-bottom));width:100%;max-width:560px;height:calc(280px + var(--foot));max-height:100%;margin:auto auto 0;padding:18px 16px 0;overflow:hidden;transition:height .25s;border:0;border-radius:22px 22px 0 0;background:var(--bar);color:var(--ink)}
+#list[open]{display:flex;flex-direction:column}
+#list.full{height:100%;border-radius:0;padding-top:max(18px,env(safe-area-inset-top))}
+#list-body{flex:1;min-height:0;margin:0 -16px;padding:0 16px var(--foot);overflow-y:auto;overscroll-behavior:contain}
+#list-expand svg{transition:transform .25s}
+#list.full #list-expand svg{transform:rotate(180deg)}
 #list::backdrop{background:#08070ca6}
 .list-head{display:flex;align-items:center;padding-left:8px}
 .list-head h2{flex:1;margin:0;overflow-wrap:anywhere;font:500 27px/1.1 "Bard Title",Georgia,serif}
-#list-close,#list-back{flex:none;width:48px;height:48px;padding:13px}
+#list-close,#list-back,#list-expand{flex:none;width:48px;height:48px;padding:13px}
 #list-back{margin-left:-14px}
 .list-head svg{fill:none;stroke-linejoin:round;display:block;width:22px;height:22px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
 #tracks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}

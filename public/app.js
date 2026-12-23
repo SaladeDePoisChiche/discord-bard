@@ -220,7 +220,7 @@ function fillList(id, group = "") {
     const current = playing?.group === name;
     return groupButton(id, name, current ? state : `${count} ${count > 1 ? "morceaux" : "morceau"}`, current, () => {
       fillList(id, name);
-      $("list").scrollTop = 0;
+      $("list-body").scrollTop = 0;
       $("list-back").focus();
     });
   }));
@@ -237,9 +237,17 @@ function fillList(id, group = "") {
   }));
 }
 
+function expandList(full) {
+  $("list").classList.toggle("full", full);
+  $("list-expand").setAttribute("aria-expanded", full);
+  $("list-expand").setAttribute("aria-label", full ? "Réduire la liste" : "Agrandir la liste");
+}
+
 function openList(id, group) {
   fillList(id, group);
+  expandList(false);
   $("list").showModal();
+  $("list-body").scrollTop = 0;
 }
 
 function showLogin(message = "") {
@@ -290,8 +298,10 @@ $("now").addEventListener("click", () => {
   openList(mood, tracksOf(mood).find((t) => t.url === track?.url)?.group);
 });
 $("list-close").addEventListener("click", () => $("list").close());
+$("list-expand").addEventListener("click", () => expandList(!$("list").classList.contains("full")));
 $("list").addEventListener("click", (event) => {
-  if (event.target === $("list")) $("list").close(); // toucher en dehors
+  // Toucher au-dessus du panneau le ferme.
+  if (event.target === $("list") && event.clientY < $("list").getBoundingClientRect().top) $("list").close();
 });
 
 // Pas d'événement "ended" : chaque morceau tourne en boucle (attribut loop).
