@@ -181,6 +181,26 @@ function listButton(text, detail, current, onClick) {
   return button;
 }
 
+/** Dessin d'un sous-genre, s'il en a un. Les autres gardent un bouton simple. */
+function groupArt(id, name) {
+  const key = `${id}/${name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()}`;
+  if (key === "ville/exterieur") return $("ville").querySelector("svg").cloneNode(true);
+  if (key === "ville/interieur") return $("art-interieur").content.firstElementChild.cloneNode(true);
+  return null;
+}
+
+function groupButton(id, name, detail, current, onClick) {
+  const button = listButton(capitalize(name), detail, current, onClick);
+  const art = groupArt(id, name);
+  if (art) {
+    const text = document.createElement("div");
+    text.append(Object.assign(document.createElement("b"), { textContent: capitalize(name) }), button.querySelector("small"));
+    button.className = "card";
+    button.replaceChildren(art, text);
+  }
+  return button;
+}
+
 /** Sans sous-genre choisi : un bouton par sous-dossier, puis les morceaux rangés hors sous-dossier. */
 function fillList(id, group = "") {
   const all = tracksOf(id);
@@ -198,7 +218,7 @@ function fillList(id, group = "") {
   $("groups").replaceChildren(...groups.map((name) => {
     const count = all.filter((t) => t.group === name).length;
     const current = playing?.group === name;
-    return listButton(capitalize(name), current ? state : `${count} ${count > 1 ? "morceaux" : "morceau"}`, current, () => {
+    return groupButton(id, name, current ? state : `${count} ${count > 1 ? "morceaux" : "morceau"}`, current, () => {
       fillList(id, name);
       $("list").scrollTop = 0;
       $("list-back").focus();

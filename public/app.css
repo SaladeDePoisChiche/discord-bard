@@ -77,3 +77,10 @@ footer svg{width:24px;height:24px;fill:currentColor}
 #groups button{min-height:104px;padding:14px 16px;border-radius:14px;border:1px solid var(--soft);text-align:left;font:500 23px/1.15 "Bard Title",Georgia,serif;overflow-wrap:anywhere}
 #groups small{display:block;margin-top:4px;font:400 14px/1.3 "Bard Text",system-ui,sans-serif;color:var(--soft)}
 #groups [aria-current=true]{border:2px solid var(--glow)}
+#groups .card{min-height:190px;padding:0;border:0}
+#groups .card::before{opacity:0}
+#groups .card::after{border:1px solid #f3ede2}
+#groups .card[aria-current=true]::after{opacity:1;border:2px solid var(--glow)}
+#groups .card small{opacity:1;margin-top:2px;color:inherit}
+#groups .card b{font-size:25px}
+#groups .card *{animation-play-state:running}
