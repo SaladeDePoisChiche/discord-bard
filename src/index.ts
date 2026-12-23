@@ -61,6 +61,9 @@ const extension = (key: string) => key.slice(key.lastIndexOf(".") + 1).toLowerCa
 /** « Forêt » et « foret » désignent la même ambiance. */
 const normalize = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 
+/** Anciens dossiers, regroupés dans une seule carte. */
+const MERGED: Record<string, string> = { foret: "exploration", grotte: "exploration" };
+
 async function library(env: AppEnv): Promise<Response> {
   const moods: Record<string, Track[]> = {};
   let cursor: string | undefined;
@@ -70,7 +73,8 @@ async function library(env: AppEnv): Promise<Response> {
       const slash = key.indexOf("/");
       const file = key.slice(key.lastIndexOf("/") + 1);
       if (slash < 1 || file.startsWith(".") || !(extension(key) in AUDIO_TYPES)) continue;
-      (moods[normalize(key.slice(0, slash))] ??= []).push({
+      const folder = normalize(key.slice(0, slash));
+      (moods[MERGED[folder] ?? folder] ??= []).push({
         source: "local",
         title: file.slice(0, file.lastIndexOf(".")),
         url: "/api/audio/" + key.split("/").map(encodeURIComponent).join("/"),
