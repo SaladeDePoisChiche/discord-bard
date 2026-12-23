@@ -168,32 +168,57 @@ function progress({ url }) {
   return minutes < 60 ? `Reprend à ${minutes} min` : `Reprend à ${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
 }
 
-function openList(id) {
-  $("list-title").textContent = label(id);
-  const compare = (a, b) => a.localeCompare(b, "fr", { numeric: true });
-  const sorted = [...tracksOf(id)].sort((a, b) => compare(a.group, b.group) || compare(a.title, b.title));
-  let group = "";
-  $("tracks").replaceChildren(...sorted.flatMap((item) => {
-    const current = item.url === track?.url;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = item.title;
-    button.setAttribute("aria-current", current);
-    const detail = current ? (audio.paused ? "En pause" : "En cours") : progress(item);
-    if (detail) button.append(Object.assign(document.createElement("small"), { textContent: detail }));
-    button.addEventListener("click", () => {
+const compare = (a, b) => a.localeCompare(b, "fr", { numeric: true });
+const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
+
+function listButton(text, detail, current, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  button.setAttribute("aria-current", current);
+  if (detail) button.append(Object.assign(document.createElement("small"), { textContent: detail }));
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+/** Sans sous-genre choisi : un bouton par sous-dossier, puis les morceaux rangés hors sous-dossier. */
+function fillList(id, group = "") {
+  const all = tracksOf(id);
+  const playing = all.find((t) => t.url === track?.url);
+  const state = audio.paused ? "En pause" : "En cours";
+  const groups = group ? [] : [...new Set(all.map((t) => t.group))].filter(Boolean).sort(compare);
+
+  $("list-title").textContent = group ? capitalize(group) : label(id);
+  $("list-back").hidden = !group;
+  $("list-back").onclick = () => {
+    fillList(id);
+    $("groups").firstElementChild?.focus();
+  };
+
+  $("groups").replaceChildren(...groups.map((name) => {
+    const count = all.filter((t) => t.group === name).length;
+    const current = playing?.group === name;
+    return listButton(capitalize(name), current ? state : `${count} ${count > 1 ? "morceaux" : "morceau"}`, current, () => {
+      fillList(id, name);
+      $("list").scrollTop = 0;
+      $("list-back").focus();
+    });
+  }));
+
+  const shown = all.filter((t) => t.group === group).sort((a, b) => compare(a.title, b.title));
+  $("tracks").replaceChildren(...shown.map((item) => {
+    const current = item === playing;
+    const row = document.createElement("li");
+    row.append(listButton(item.title, current ? state : progress(item), current, () => {
       $("list").close();
       pick(item, id);
-    });
-    const row = document.createElement("li");
-    row.append(button);
-    if (item.group === group) return [row];
-    group = item.group;
-    const heading = document.createElement("li");
-    heading.className = "group";
-    heading.textContent = group[0].toUpperCase() + group.slice(1);
-    return [heading, row];
+    }));
+    return row;
   }));
+}
+
+function openList(id, group) {
+  fillList(id, group);
   $("list").showModal();
 }
 
@@ -240,7 +265,10 @@ async function loadLibrary() {
 for (const card of cards) card.addEventListener("click", () => choose(card.id));
 $("play").addEventListener("click", toggle);
 $("next").addEventListener("click", skip);
-$("now").addEventListener("click", () => openList(mood));
+$("now").addEventListener("click", () => {
+  // Directement dans le sous-genre en cours ; la flèche ramène aux autres.
+  openList(mood, tracksOf(mood).find((t) => t.url === track?.url)?.group);
+});
 $("list-close").addEventListener("click", () => $("list").close());
 $("list").addEventListener("click", (event) => {
   if (event.target === $("list")) $("list").close(); // toucher en dehors

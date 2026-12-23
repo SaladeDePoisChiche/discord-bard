@@ -130,9 +130,11 @@
 </div>
 <dialog id="list" aria-labelledby="list-title">
   <div class="list-head">
+    <button id="list-back" type="button" aria-label="Retour" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
     <h2 id="list-title"></h2>
     <button id="list-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   </div>
+  <div id="groups"></div>
   <ul id="tracks"></ul>
 </dialog>
 <audio id="audio" preload="auto" loop></audio>
