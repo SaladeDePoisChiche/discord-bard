@@ -16,7 +16,7 @@ Chaque modification de `main` est ensuite mise en ligne automatiquement.
 
 ## Ajouter de la musique
 
-Dans le bucket, un dossier par ambiance : `taverne`, `ville`, `exploration`, `situations`, `combat`. Le nom du fichier sert de titre. Formats : mp3, m4a, aac, wav, flac.
+Dans le bucket, un dossier par ambiance : `taverne`, `ville`, `exploration`, `situations`, `combat`. Le nom du fichier sert de titre. Un sous-dossier crée un sous-genre dans la liste, par exemple `ville/Intérieur/Bibliothèque.mp3`. Formats : mp3, m4a, aac, wav, flac.
 
 ## Développer
 

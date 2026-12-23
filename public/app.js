@@ -3,7 +3,7 @@ const audio = $("audio");
 const cards = [...document.querySelectorAll(".card")];
 const MAX_FAILURES = 3;
 // Scènes trop différentes pour en lancer une d'office : la carte ouvre sa liste.
-const LIST_FIRST = new Set(["situations"]);
+const LIST_FIRST = new Set(["ville", "situations"]);
 const PLAY = "M7 4l13 8-13 8z";
 const PAUSE = "M6 4h4v16H6zM14 4h4v16h-4z";
 
@@ -77,9 +77,16 @@ function resume() {
   audio.play().catch(render);
 }
 
+/** Les morceaux du même sous-genre que celui en cours, ou toute l'ambiance si elle vient de changer. */
+function candidates() {
+  const all = tracksOf(mood);
+  const current = all.find((t) => t.url === track?.url);
+  return current ? all.filter((t) => t.group === current.group) : all;
+}
+
 function next() {
   if (!deck.length) {
-    deck = shuffle(tracksOf(mood));
+    deck = shuffle(candidates());
     // Pas deux fois de suite le même morceau.
     if (deck.length > 1 && deck.at(-1).url === track?.url) deck.unshift(deck.pop());
   }
@@ -104,11 +111,8 @@ function pick(chosen, id) {
   remember();
   failures = 0;
   notice = "";
-  if (id !== mood) {
-    mood = id;
-    deck = shuffle(tracksOf(id));
-  }
-  deck = deck.filter((t) => t.url !== chosen.url);
+  mood = id;
+  deck = [];
   start(chosen);
 }
 
@@ -146,7 +150,7 @@ function choose(id) {
   failures = 0;
   notice = "";
   const last = tracksOf(id).find((t) => t.url === lastPlayed[id]);
-  deck = shuffle(tracksOf(id).filter((t) => t !== last));
+  deck = [];
   if (last) start(last);
   else next();
 }
@@ -166,8 +170,10 @@ function progress({ url }) {
 
 function openList(id) {
   $("list-title").textContent = label(id);
-  const sorted = [...tracksOf(id)].sort((a, b) => a.title.localeCompare(b.title, "fr", { numeric: true }));
-  $("tracks").replaceChildren(...sorted.map((item) => {
+  const compare = (a, b) => a.localeCompare(b, "fr", { numeric: true });
+  const sorted = [...tracksOf(id)].sort((a, b) => compare(a.group, b.group) || compare(a.title, b.title));
+  let group = "";
+  $("tracks").replaceChildren(...sorted.flatMap((item) => {
     const current = item.url === track?.url;
     const button = document.createElement("button");
     button.type = "button";
@@ -181,7 +187,12 @@ function openList(id) {
     });
     const row = document.createElement("li");
     row.append(button);
-    return row;
+    if (item.group === group) return [row];
+    group = item.group;
+    const heading = document.createElement("li");
+    heading.className = "group";
+    heading.textContent = group[0].toUpperCase() + group.slice(1);
+    return [heading, row];
   }));
   $("list").showModal();
 }

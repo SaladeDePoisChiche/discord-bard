@@ -1,7 +1,8 @@
 /** ACCESS_CODE est un secret Cloudflare : absent de wrangler.jsonc, il peut ne pas être défini. */
 type AppEnv = Env & { ACCESS_CODE?: string };
 
-type Track = { source: "local"; title: string; url: string };
+/** group : sous-dossier éventuel, par exemple « Intérieur » dans ville/Intérieur/. */
+type Track = { source: "local"; title: string; group: string; url: string };
 
 const COOKIE = "bard_session";
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -77,6 +78,7 @@ async function library(env: AppEnv): Promise<Response> {
       (moods[MERGED[folder] ?? folder] ??= []).push({
         source: "local",
         title: file.slice(0, file.lastIndexOf(".")),
+        group: key.split("/").slice(1, -1)[0]?.trim() ?? "",
         url: "/api/audio/" + key.split("/").map(encodeURIComponent).join("/"),
       });
     }

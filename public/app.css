@@ -71,3 +71,5 @@ footer svg{width:24px;height:24px;fill:currentColor}
 #tracks small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 #tracks [aria-current=true]{background:var(--ink);color:#1a1312}
 #tracks [aria-current=true] small{color:#5b5048}
+#tracks .group{padding:18px 14px 4px;font:500 20px/1.2 "Bard Title",Georgia,serif;color:var(--glow)}
+#tracks .group:first-child{padding-top:6px}
