@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Bard</title>
+  <meta name="description" content="Musique d'ambiance pour jeu de rôle">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#12101a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bard">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Bard</h1>
+  <label for="code">Code d’accès</label>
+  <input id="code" type="password" autocomplete="current-password" autocapitalize="none" required>
+  <button type="submit">Entrer</button>
+  <p id="login-error" role="alert"></p>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <h1>Bard</h1>
+    <div id="out" role="group" aria-label="Sortie du son">
+      <button type="button" aria-pressed="true">Téléphone</button>
+      <button type="button" aria-pressed="false" disabled title="Le bot Discord n’est pas lancé">Discord</button>
+    </div>
+  </header>
+  <main>
+    <button class="card" id="taverne" type="button" aria-pressed="false">
+      <svg viewBox="-14 4 228 228" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#ffd98a"></stop><stop offset="1" stop-color="#ef8f35"></stop></linearGradient><clipPath id="c1"><path d="M52 205V112a48 48 0 0 1 96 0V205Z"></path></clipPath></defs>
+<path fill="#4a2a1f" d="M-60-60H260V320H-60Z"></path><path fill="#593426" d="M2 34h26v11H2zM170 26h28v11h-28zM-8 92h26v11H-8zM182 84h30v11h-30zM8 126h24v11H8zM172 122h24v11h-24z"></path><g transform="translate(22 -30) scale(.78)">
+
+
+<path fill="#241210" d="M42 212V112a58 58 0 0 1 116 0V212Z"></path>
+<g clip-path="url(#c1)"><path fill="url(#g1)" d="M50 60H150V210H50Z"></path>
+<circle cx="112" cy="146" r="40" fill="#ffe7ab" opacity=".55"></circle>
+<path fill="#a9502a" d="M50 82h100v7H50zM60 89h4v14h-4zM134 89h4v10h-4z"></path>
+<path fill="#6b2c1c" d="M50 186c0-26 6-34 15-37a11 11 0 1 1 11 0c10 4 14 14 15 37z"></path>
+<path fill="#3a1812" d="M50 184H150V210H50Z"></path>
+<path fill="#4b2016" d="M118 158h20v26h-20zM138 163h9v15h-9v-4h5v-7h-5z"></path><path fill="#fff3d2" d="M116 153q5-6 11-3 7-4 13 4v7h-24z"></path>
+<path fill="#fff3d2" d="M101 168h7v16h-7z"></path><path fill="#fff" d="M104.500 152q6 9 0 14-6-5 0-14z"></path>
+<path class="fl" fill="#fff6d0" d="M50 60H150V210H50Z"></path></g>
+<path fill="none" stroke="#241210" stroke-width="5" d="M100 62V205M52 124H148"></path>
+<path fill="#6d3f2a" d="M36 205H164V216H36Z"></path><path fill="#ffc56b" d="M36 205H164V208H36Z"></path>
+<path fill="#8a4a28" d="M46 216H154L190 300H10Z" opacity=".55"></path>
+</g><path fill="#23110f" d="M-60 146H260V320H-60Z" opacity=".85"></path>
+</svg>
+      <div><b>Taverne</b><small></small></div>
+    </button>
+    <button class="card" id="ville" type="button" aria-pressed="false">
+      <svg viewBox="-14 4 228 228" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g5" x2="0" y2="1"><stop stop-color="#5a5fa8"></stop><stop offset=".6" stop-color="#f0a0a8"></stop><stop offset="1" stop-color="#ffd2b8"></stop></linearGradient></defs>
+<path fill="url(#g5)" d="M-60-60H260V200H-60Z"></path><path class="mi" fill="#ffd9d2" opacity=".6" d="M-10 52q10-10 24-4 10-12 26-2 14-4 20 6zM132 34q8-8 20-3 10-9 22 0 12-3 18 5h-60z"></path>
+<path fill="#b9789f" d="M-60 160V104h36V88l10-16 10 16v16h20V92h20V76l9-18 9 18v16h20V70l12-26 12 26v24h22V84l9-16 9 16v14h24V80l10-18 10 18v20h78V160Z"></path>
+<path fill="#7d4a84" d="M-60 170V126l24-20 22 20V112l18-18 20 18v16h14V74h-3l17-36 17 36h-3v54h16l20-24 20 24V96h-3l15-30 15 30h-3v30l20-16 54 18V170Z"></path>
+<path fill="#5a336d" d="M52 38v-18h2v18zM53 20l16 5-16 5zM45 74h8V170h-8zM132 96h7V170h-7z"></path>
+<path fill="#35204d" d="M-60 180V140l18-18 24 22 26-28 26 28v-4l24-26 25 26v8l22-22 22 22v-12l25-24 25 24v6l22-20 58 26V180Z"></path><path fill="#35204d" d="M18 122h7v16h-7zM138 112h7v18h-7z"></path>
+<g fill="#ffd27a"><path d="M56 84h6v11h-6zM56 106h6v9h-6zM143 102h5v9h-5zM4 134h7v9H4zM52 133h7v9h-7zM68 134h6v8h-6zM100 141h6v8h-6zM146 131h7v9h-7zM160 134h6v8h-6z"></path></g>
+<path class="fl" fill="#fff" d="M4 134h7v9H4zM146 131h7v9h-7zM56 84h6v11h-6zM100 141h6v8h-6z"></path>
+<path fill="#24153a" d="M-60 148H260V320H-60Z"></path></svg>
+      <div><b>Ville</b><small></small></div>
+    </button>
+    <button class="card" id="foret" type="button" aria-pressed="false">
+      <svg viewBox="-14 4 228 228" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#2f6b65"></stop><stop offset="1" stop-color="#b9d8b4"></stop></linearGradient></defs>
+<path fill="url(#g2)" d="M-60-60H260V320H-60Z"></path><circle cx="112" cy="48" r="27" fill="#f1f4d6"></circle><g transform="translate(0 -41) scale(1 .8)">
+<g id="far" fill="#77a898"><path d="M34 115l12.540000000000001 34.199999999999996h-5.7l11.4 28.5h-5.7l12.540000000000001 32.300000000000004h-50.160000000000004l12.540000000000001 -32.300000000000004h-5.7l11.4 -28.5h-5.7z"></path><path d="M62 142l9.240000000000002 25.2h-4.2l8.4 21h-4.2l9.240000000000002 23.8h-36.96000000000001l9.240000000000002 -23.8h-4.2l8.4 -21h-4.2z"></path><path d="M88 130l11.088000000000001 30.24h-5.04l10.08 25.2h-5.04l11.088000000000001 28.560000000000002h-44.352000000000004l11.088000000000001 -28.560000000000002h-5.04l10.08 -25.2h-5.04z"></path><path d="M130 148l8.712 23.759999999999998h-3.96l7.92 19.8h-3.96l8.712 22.44h-34.848l8.712 -22.44h-3.96l7.92 -19.8h-3.96z"></path><path d="M152 114l12.936 35.28h-5.88l11.76 29.4h-5.88l12.936 33.32h-51.744l12.936 -33.32h-5.88l11.76 -29.4h-5.88z"></path><path d="M178 134l10.032 27.36h-4.56l9.12 22.8h-4.56l10.032 25.840000000000003h-40.128l10.032 -25.840000000000003h-4.56l9.12 -22.8h-4.56z"></path></g>
+<path class="mi" fill="#c9e2c4" opacity=".75" d="M-20 190q30-16 60-4t70-2 70 0 80-2V226H-20Z"></path>
+<g id="mid" fill="#35695f"><path d="M46 130l15.84 43.199999999999996h-7.199999999999999l14.399999999999999 36h-7.199999999999999l15.84 40.800000000000004h-63.36l15.84 -40.800000000000004h-7.199999999999999l14.399999999999999 -36h-7.199999999999999z"></path><path d="M74 174l10.296 28.08h-4.68l9.36 23.4h-4.68l10.296 26.520000000000003h-41.184l10.296 -26.520000000000003h-4.68l9.36 -23.4h-4.68z"></path><path d="M146 166l11.088000000000001 30.24h-5.04l10.08 25.2h-5.04l11.088000000000001 28.560000000000002h-44.352000000000004l11.088000000000001 -28.560000000000002h-5.04l10.08 -25.2h-5.04z"></path><path d="M166 122l16.896 46.08h-7.68l15.36 38.4h-7.68l16.896 43.52h-67.584l16.896 -43.52h-7.68l15.36 -38.4h-7.68z"></path></g>
+<path class="mi r" fill="#a5cbb2" opacity=".6" d="M-20 226q40-14 80-2t70-4 60 4 70-2V256H-20Z"></path>
+
+<path fill="#0d2527" d="M-60-60H1V400H-60ZM199-60H260V400H199Z"></path><path fill="#0d2527" d="M0 0H26Q20 130 34 300H0ZM174 0H200V300H160Q178 150 174 0ZM22 92Q44 84 58 58 48 94 23 110ZM176 128Q152 116 146 92 160 112 177 112ZM24 40Q40 34 46 16 44 44 24 54Z"></path><path fill="#285650" d="M22 0h4Q20 130 34 300h-5Q16 130 22 0Z"></path></g><g transform="translate(0 -108)"><path fill="#0d2527" d="M-60 256q110-24 160-10t160-10V460H-60Z"></path>
+<path fill="#0d2527" d="M97 246c0-16 3-23 8-27q-2-9 5-11 7 3 5 11c6 5 8 13 9 27z"></path><path stroke="#0d2527" stroke-width="2" d="M121 208V247"></path><path stroke="#0d2527" stroke-width="2" d="M92 226h12"></path><circle cx="92" cy="231" r="7" fill="#ffe08a" opacity=".5"></circle><circle cx="92" cy="231" r="3.500" fill="#fff0b8"></circle></g></svg>
+      <div><b>Forêt</b><small></small></div>
+    </button>
+    <button class="card" id="grotte" type="button" aria-pressed="false">
+      <svg viewBox="-14 4 228 228" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="g4" cx=".5" cy=".42" r=".5"><stop stop-color="#f3c9ff"></stop><stop offset="1" stop-color="#8d4fc4"></stop></radialGradient></defs>
+<path fill="#21103a" d="M-60-60H260V320H-60Z"></path><path fill="#38195c" d="M-20 170Q-14 60 34 22 100-20 164 20 218 66 220 170Z"></path><path fill="#552a86" d="M22 160Q20 82 54 48 100 12 146 46 182 84 178 160Z"></path><path fill="url(#g4)" d="M46 156Q46 92 72 66 100 44 128 64 154 92 154 156Z"></path>
+<path fill="#38195c" d="M50 10h24L63 66zM80 4h16l-8 38zM122 6h26l-14 70z"></path><path fill="#21103a" d="M20-10h30L36 56zM92-10h24l-11 50zM150-10h34l-18 70z"></path>
+<path fill="#d79bf2" d="M46 134H154V156H46z"></path><path stroke="#fbe8ff" stroke-width="2" stroke-linecap="round" d="M76 140h30M98 146h36M62 147h18"></path>
+<path fill="#21103a" d="M97 141c0-14 2-19 6-22q-2-8 4-9 6 2 4 9c5 4 7 11 7 22z"></path><path stroke="#21103a" stroke-width="2.500" d="M117 141V108"></path><path fill="#ffe3a3" d="M117 96q7 8 0 13-7-5 0-13z"></path>
+<path fill="#58d6e0" d="M22 150 14 112 26 92 38 112 34 150zM170 150l-6-32 11-20 12 18-4 34z"></path><path fill="#b9f6f3" d="M22 150 14 112 26 92 25 150zM170 150l-6-32 11-20v52z"></path><path fill="#2f93b5" d="M36 152l4-24 9-9 5 12-6 21zM154 152l-7-18 7-10 9 10-1 18z"></path><path fill="#7fe3e6" d="M36 152l4-24 9-9-5 33z"></path>
+<path class="fl" fill="#eaffff" d="M22 150 14 112 26 92 38 112 34 150zM170 150l-6-32 11-20 12 18-4 34z"></path>
+<path fill="#170a2a" d="M-60 150Q30 134 100 143T260 146V320H-60Z"></path></svg>
+      <div><b>Grotte</b><small></small></div>
+    </button>
+    <button class="card" id="nuit" type="button" aria-pressed="false">
+      <svg viewBox="-14 4 228 228" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g6" x2="0" y2="1"><stop stop-color="#0d1a4a"></stop><stop offset="1" stop-color="#4a78c8"></stop></linearGradient></defs>
+<path fill="url(#g6)" d="M-60-60H260V200H-60Z"></path><path fill="#fff4cf" d="M154 18a25 25 0 1 0 20 38 21 21 0 1 1-20-38z"></path>
+<g fill="#dfeaff"><circle cx="26" cy="30" r="1.800"></circle><circle cx="56" cy="16" r="1.300"></circle><circle cx="84" cy="40" r="2"></circle><circle cx="108" cy="20" r="1.400"></circle><circle cx="44" cy="62" r="1.400"></circle><circle cx="184" cy="84" r="1.500"></circle><circle cx="12" cy="76" r="1.600"></circle><circle cx="118" cy="66" r="1.500"></circle></g>
+<path class="fl" fill="#fff" d="M84 31l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM26 23l1.500 5.500 5.500 1.500-5.500 1.500-1.500 5.500-1.500-5.500-5.500-1.500 5.500-1.500z"></path>
+<path fill="#335aa6" d="M-60 150V112L-10 88 34 116 78 84 126 118 172 90 260 124V160Z"></path><path fill="#1f3a78" d="M-60 160V130Q10 104 80 126T260 118V170Z"></path>
+<path fill="#0c1738" d="M-60 146Q60 128 130 140T260 136V320H-60Z"></path>
+<path fill="#c9d6ef" d="M68 84 24 146H112Z"></path><path fill="#8ba3d1" d="M68 84 112 146H92Z"></path><path fill="#ffb95e" d="M68 100 52 146H84Z"></path><path fill="#7a4632" d="M68 100 60 146H52ZM68 100 76 146H84Z"></path><path stroke="#0c1738" stroke-width="2.500" stroke-linecap="round" d="M64 78l8 12M72 78l-8 12"></path>
+<path stroke="#6b3d2c" stroke-width="5" stroke-linecap="round" d="M134 147l26-7M134 140l26 7"></path><path fill="#ff8438" d="M147 106q16 16 11 28-4 8-11 8t-11-8q-3-9 5-14 1 5 4 6 4-9 2-20z"></path><path fill="#ffe08a" d="M148 124q7 8 4 13-2 4-5 4t-5-4q0-4 4-7z"></path><path class="fl" fill="#fff0b0" d="M148 118q10 11 6 18-3 6-7 6t-7-6q0-6 5-9z"></path></svg>
+      <div><b>Nuit</b><small></small></div>
+    </button>
+    <button class="card" id="combat" type="button" aria-pressed="false">
+      <svg viewBox="0 8 360 244" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="g3" x2="0" y2="1"><stop stop-color="#7d1420"></stop><stop offset="1" stop-color="#e8482e"></stop></linearGradient></defs>
+<path fill="url(#g3)" d="M-100-100H460V230H-100Z"></path><circle cx="180" cy="98" r="76" fill="#ff7a4d"></circle><circle cx="180" cy="98" r="62" fill="#ffa06b"></circle>
+<path fill="#a32426" d="M-100 168 0 138 52 156 110 130 180 160 246 134 300 154 360 128 460 160V230H-100Z"></path>
+<g id="arm"><path stroke="#2a0a10" stroke-width="3" d="M82 190V84M102 190V108M268 190V78M250 190V112"></path><path fill="#2a0a10" d="M82 70l5 16H77zM102 94l5 16H97zM250 98l5 16h-10zM268 78q14-7 24 2t18 0l-7 13 7 12q-12 7-21 0t-21 2z"></path></g>
+<path fill="none" stroke="#2a0a10" stroke-width="2.500" stroke-linecap="round" d="M96 52q6-7 11 0 5-7 11 0M118 74q4-5 8 0 4-5 8 0M250 44q5-6 9 0 4-6 9 0"></path>
+<path fill="#1b0a10" d="M171 66H189V190H171Z"></path><path fill="#ffe3cf" d="M171 66h5V190h-5z"></path><path fill="#3a1a22" d="M179 72h3V180h-3z"></path>
+<path fill="#1b0a10" d="M146 55q34 8 68 0v10q-34 6-68 0zM175 26h10v32h-10z"></path><circle cx="180" cy="21" r="8" fill="#1b0a10"></circle><path fill="none" stroke="#ffe3cf" stroke-width="1.500" d="M147 55q33 8 66 0M174 17a8 8 0 0 1 6-4"></path>
+<path fill="#1b0a10" d="M-100 158Q60 146 180 158T460 162V320H-100Z"></path>
+<g fill="#ffd9a0"><circle class="em" cx="92" cy="160" r="2.200"></circle><circle class="em" style="animation-delay:-1.300s" cx="226" cy="165" r="1.800"></circle><circle class="em" style="animation-delay:-2.600s" cx="262" cy="155" r="2.400"></circle><circle class="em" style="animation-delay:-3.300s" cx="140" cy="165" r="1.600"></circle></g>
+</svg>
+      <div><b>Combat</b><small></small></div>
+    </button>
+  </main>
+  <footer>
+    <div id="now" aria-live="polite">
+      <div id="track">Choisis une ambiance</div>
+      <div id="status">Sur le téléphone</div>
+    </div>
+    <button id="play" type="button" aria-label="Lecture" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4l13 8-13 8z"/></svg></button>
+    <button id="next" type="button" aria-label="Morceau suivant" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l12 8-12 8zM17 4h3v16h-3z"/></svg></button>
+  </footer>
+</div>
+<audio id="audio" preload="auto"></audio>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

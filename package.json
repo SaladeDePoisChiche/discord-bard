@@ -1,0 +1,19 @@
+{
+  "name": "discord-bard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Musique d'ambiance pour parties de jeu de rôle",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "wrangler types && tsc --noEmit",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

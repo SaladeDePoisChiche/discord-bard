@@ -1,0 +1,58 @@
+@font-face{font-family:"Bard Title";src:url(/fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Bard Text";src:url(/fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--ink:#f3ede2;--soft:#c3bcb4;--bg:#12101a;--bar:#231f30;--glow:#f3ede2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Bard Text",system-ui,sans-serif;transition:background .7s;overflow-x:clip}
+body[data-a=taverne]{--bg:#1c110f;--bar:#2b1a15;--glow:#ffc56b}
+body[data-a=foret]{--bg:#0b1b1b;--bar:#142a29;--glow:#cfe8c4}
+body[data-a=ville]{--bg:#1d1430;--bar:#31224a;--glow:#ffc3b0}
+body[data-a=grotte]{--bg:#150a26;--bar:#2a1645;--glow:#9ff0ee}
+body[data-a=nuit]{--bg:#0a1230;--bar:#16224c;--glow:#fff0bd}
+body[data-a=combat]{--bg:#200b0d;--bar:#351215;--glow:#ff8a66}
+#app{min-height:100%;max-width:1000px;margin:auto;display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font:500 30px/1 "Bard Title",Georgia,serif;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#out{display:flex;background:var(--bar);border-radius:24px;padding:3px;transition:background .7s}
+#out button{min-height:44px;padding:0 15px;border-radius:22px;font-size:15px;font-weight:500;color:var(--soft)}
+#out [aria-pressed=true]{background:var(--ink);color:#1a1312}
+main{flex:1;display:grid;grid-template:repeat(3,minmax(168px,1fr))/1fr 1fr;gap:12px}
+.card{position:relative;overflow:hidden;border-radius:16px;padding:0;text-align:left;transition:transform .15s}
+.card:active{transform:scale(.98)}
+.card svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.card::before{content:"";position:absolute;inset:0;z-index:1;background:#08070c;opacity:.38;transition:opacity .5s}
+.card::after{content:"";position:absolute;inset:8px;z-index:2;border:1px solid #f3ede2;opacity:.4;border-radius:9px;transition:opacity .5s}
+.card[aria-pressed=true]::before{opacity:0}
+.card[aria-pressed=true]::after{opacity:1;border-width:2px;border-color:var(--glow)}
+.card div{position:absolute;z-index:3;left:20px;right:14px;bottom:14px}
+.card b{display:block;font:500 27px/1.05 "Bard Title",Georgia,serif}
+.card small{display:block;font-size:14px;height:19px;margin-top:1px;opacity:0;transition:opacity .3s}
+.card[aria-pressed=true] small,.card.empty small{opacity:1}
+body:not([data-a]) .card::before{opacity:.12}
+button:disabled{opacity:.45;cursor:default}
+footer{position:sticky;z-index:5;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;background:var(--bar);border-radius:16px;padding:12px 12px 12px 18px;transition:background .7s}
+#now{flex:1}
+#track{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{font-size:14px;color:var(--soft)}
+footer button{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center}
+#play{background:var(--ink);color:#1a1312}
+footer svg{width:24px;height:24px;fill:currentColor}
+@media(min-width:700px){main{grid-template:repeat(2,minmax(230px,1fr))/repeat(3,1fr)}}
+@keyframes fl{0%,100%{opacity:0}22%{opacity:.28}30%{opacity:.08}55%{opacity:.34}70%{opacity:.12}}
+@keyframes mi{to{transform:translateX(-34px)}}
+@keyframes em{from{transform:translateY(20px);opacity:0}30%{opacity:1}to{transform:translateY(-90px);opacity:0}}
+.fl{opacity:0}.em{opacity:0}
+.fl{animation:fl 3.4s infinite}.mi{animation:mi 9s ease-in-out infinite alternate}.mi.r{animation-direction:alternate-reverse}
+.em{animation:em 4s linear infinite}
+.card:not([aria-pressed=true]) *,.paused .card *{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#login{min-height:100%;max-width:340px;margin:auto;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#login h1{font-size:52px;margin-bottom:20px}
+#login input{font:inherit;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid #6d667d;background:var(--bar);color:var(--ink)}
+#login input:focus{outline:3px solid var(--ink);outline-offset:2px}
+#login button{min-height:52px;border-radius:12px;background:var(--ink);color:#1a1312;font-weight:600}
+#login p{margin:0;min-height:3em;color:#ffb39e}

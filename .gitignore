@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+worker-configuration.d.ts
+# Jamais de secret ni de musique dans le dépôt : il est public.
+.dev.vars*
+!.dev.vars.example
+.env*
+*.mp3
+*.m4a
+*.wav
+*.flac
