@@ -7,6 +7,7 @@ export class Remote {
   url = null;
   playing = false;
   channel = null;
+  volume = 1; // de 0 à 1
   #time = 0;
   #timeAt = 0;
   #socket = null;
@@ -15,6 +16,7 @@ export class Remote {
   #delay = 1000;
   #waiting = null; // dernière commande sans réponse
   #waitTimer = null;
+  #volumeTimer = null;
 
   constructor(onChange, onProblem) {
     this.onChange = onChange;
@@ -88,6 +90,7 @@ export class Remote {
       this.url = message.url;
       this.playing = message.playing;
       this.channel = message.channel;
+      this.volume = message.volume ?? this.volume;
       this.#setTime(message.time);
       if (message.error) this.onProblem("Lecture impossible");
     }
@@ -121,7 +124,16 @@ export class Remote {
     this.url = url;
     this.playing = !paused;
     this.#setTime(time);
-    this.#send({ type: "play", url, time, paused });
+    this.#send({ type: "play", url, time, paused, volume: this.volume });
+  }
+
+  setVolume(volume) {
+    this.volume = volume;
+    // Le doigt envoie des dizaines de valeurs par seconde : on en transmet dix au plus.
+    this.#volumeTimer ??= setTimeout(() => {
+      this.#volumeTimer = null;
+      if (this.online) this.#send({ type: "volume", volume: this.volume });
+    }, 100);
   }
 
   pause() {

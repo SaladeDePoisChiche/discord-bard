@@ -2,9 +2,10 @@
 
 Musique d'ambiance pour parties de jeu de rôle : une carte par ambiance, une playlist de mp3 derrière chacune.
 
-- **V1** : lecture sur le téléphone, ou sur Discord avec un bot.
-- **V2** : créer ses propres boutons, gérer les playlists, YouTube.
-- **V3** : bot hébergé en permanence sur un VPS.
+- **V1** (faite) : lecture sur le téléphone, ou sur Discord avec un bot, volume Discord réglable dans l'appli.
+- **V2** : créer ses propres cartes, gérer les mp3 depuis l'appli, YouTube.
+- **V3** : bruitages par-dessus la musique, par exemple vagues ou tempête.
+- **V4** : bot hébergé en permanence sur un VPS.
 
 ## Mise en ligne sur Cloudflare
 

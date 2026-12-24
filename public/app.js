@@ -75,6 +75,11 @@ function render() {
   $("play").disabled = $("next").disabled = $("now").disabled = !track;
   $("out-phone").setAttribute("aria-pressed", output === "phone");
   $("out-discord").setAttribute("aria-pressed", output === "discord");
+  const volume = Math.round(remote.volume * 100);
+  $("volume-row").hidden = output !== "discord" || !remote.online;
+  $("volume").value = volume;
+  $("volume").style.setProperty("--at", `${volume}%`);
+  $("volume-value").textContent = `${volume} %`;
   $("out-discord").disabled = output === "phone" && !remote.online;
 }
 
@@ -221,6 +226,20 @@ function setOutput(target) {
     if (track) start(track);
     if (!playing) audio.pause();
   }
+  render();
+}
+
+const VOLUME = "bard-volume";
+try {
+  const saved = localStorage.getItem(VOLUME);
+  if (saved !== null && saved >= 0 && saved <= 1) remote.volume = Number(saved);
+} catch {}
+
+function changeVolume(volume) {
+  remote.setVolume(volume);
+  try {
+    localStorage.setItem(VOLUME, volume);
+  } catch {}
   render();
 }
 
@@ -378,6 +397,7 @@ addEventListener("pointerdown", () => document.documentElement.classList.remove(
 for (const card of cards) card.addEventListener("click", () => choose(card.id));
 $("out-phone").addEventListener("click", () => setOutput("phone"));
 $("out-discord").addEventListener("click", () => setOutput("discord"));
+$("volume").addEventListener("input", () => changeVolume($("volume").value / 100));
 $("play").addEventListener("click", toggle);
 $("next").addEventListener("click", skip);
 $("now").addEventListener("click", () => {

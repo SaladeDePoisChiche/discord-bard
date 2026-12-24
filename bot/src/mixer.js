@@ -132,6 +132,11 @@ export class Mixer extends Readable {
     if (track) track.paused = paused;
   }
 
+  setVolume(name, volume) {
+    const track = this.#tracks.get(name);
+    if (track) track.volume = volume;
+  }
+
   position(name) {
     return this.#tracks.get(name)?.position ?? 0;
   }
