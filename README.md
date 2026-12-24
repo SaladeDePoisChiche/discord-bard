@@ -2,10 +2,15 @@
 
 Musique d'ambiance pour parties de jeu de rôle : une carte par ambiance, une playlist de mp3 derrière chacune.
 
-- **V1** (faite) : lecture sur le téléphone, ou sur Discord avec un bot, volume Discord réglable dans l'appli.
-- **V2** : créer ses propres cartes, gérer les mp3 depuis l'appli, YouTube.
-- **V3** : bruitages par-dessus la musique, par exemple vagues ou tempête.
-- **V4** : bot hébergé en permanence sur un VPS.
+- **V1** (codée, à essayer en vraie partie) : lecture sur le téléphone, ou sur Discord avec un bot, volume Discord réglable dans l'appli.
+- **V2** : bruitages par-dessus la musique, par exemple vagues ou tempête, changés à la volée.
+- **V3** : bot hébergé en permanence sur un VPS, sans ordinateur allumé.
+
+Abandonné :
+
+- **Cartes personnalisées** : les cinq cartes suffisent, un sous-dossier dans le bucket crée déjà un sous-groupe.
+- **Gestion des mp3 dans l'appli** : ils sont versés en une fois dans le bucket.
+- **YouTube** : la vidéo devrait rester affichée sur le téléphone, et rien d'officiel n'existe pour un bot Discord.
 
 ## Mise en ligne sur Cloudflare
 
