@@ -1,3 +1,5 @@
+export { Room } from "./room";
+
 /** ACCESS_CODE est un secret Cloudflare : absent de wrangler.jsonc, il peut ne pas être défini. */
 type AppEnv = Env & { ACCESS_CODE?: string };
 
@@ -130,6 +132,15 @@ async function audio(request: Request, env: AppEnv, path: string): Promise<Respo
   return new Response(object.body, { status, headers });
 }
 
+/** Lien en direct entre les téléphones et le bot. */
+function live(request: Request, env: AppEnv): Promise<Response> | Response {
+  if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return json({ error: "bad_request" }, 426);
+  // Un navigateur envoie toujours Origin : on refuse les autres sites.
+  const origin = request.headers.get("Origin");
+  if (origin && URL.parse(origin)?.host !== new URL(request.url).host) return json({ error: "origin" }, 403);
+  return env.ROOM.getByName("bard").fetch(request);
+}
+
 export default {
   async fetch(request, env): Promise<Response> {
     const { pathname } = new URL(request.url);
@@ -144,6 +155,7 @@ export default {
 
     if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "method" }, 405);
     try {
+      if (pathname === "/api/live") return await live(request, env);
       if (pathname === "/api/library") return await library(env);
       if (pathname.startsWith("/api/audio/")) return await audio(request, env, pathname.slice("/api/audio/".length));
     } catch (error) {

@@ -1,3 +1,5 @@
+import { Remote } from "./remote.js";
+
 const $ = (id) => document.getElementById(id);
 const audio = $("audio");
 const cards = [...document.querySelectorAll(".card")];
@@ -15,6 +17,10 @@ let failures = 0;
 let notice = "";
 let noticeTimer;
 let pendingTime = null; // position à rejoindre dès que le fichier est prêt
+let output = "phone"; // ou "discord" : une seule sortie à la fois
+const remote = new Remote(syncRemote, (text) => say(text));
+
+const isPlaying = () => (output === "discord" ? remote.online && remote.playing : !audio.paused);
 
 // Gardé d'une partie à l'autre : la position de chaque morceau (par adresse),
 // et le dernier morceau joué dans chaque ambiance.
@@ -26,9 +32,15 @@ try {
 } catch {}
 
 function remember() {
-  // Fichier pas chargé (coupure réseau) : la position lue vaudrait 0.
-  if (!track || (pendingTime === null && !audio.readyState)) return;
-  positions[track.url] = pendingTime ?? audio.currentTime;
+  if (!track) return;
+  if (output === "discord") {
+    if (remote.url !== track.url) return;
+    positions[track.url] = remote.position();
+  } else {
+    // Fichier pas chargé (coupure réseau) : la position lue vaudrait 0.
+    if (pendingTime === null && !audio.readyState) return;
+    positions[track.url] = pendingTime ?? audio.currentTime;
+  }
   lastPlayed[mood] = track.url;
   try {
     localStorage.setItem(STORAGE, JSON.stringify({ positions, lastPlayed }));
@@ -38,8 +50,15 @@ function remember() {
 const label = (id) => $(id).querySelector("b").textContent;
 const tracksOf = (id) => moods[id] ?? [];
 
+function statusText(playing) {
+  if (output === "phone") return track && !playing ? "En pause" : "Sur le téléphone";
+  if (!remote.online) return "Bot déconnecté";
+  if (!remote.channel) return "Entre dans un salon vocal";
+  return track && !playing ? "En pause" : `Dans « ${remote.channel} »`;
+}
+
 function render() {
-  const playing = !audio.paused;
+  const playing = isPlaying();
   if (mood) document.body.dataset.a = mood;
   document.body.classList.toggle("paused", !playing);
   for (const card of cards) {
@@ -50,10 +69,13 @@ function render() {
     card.querySelector("small").textContent = active ? (playing ? "En cours" : "En pause") : empty ? "Aucun morceau" : "";
   }
   $("track").textContent = track?.title ?? "Choisis une ambiance";
-  $("status").textContent = notice || (track && !playing ? "En pause" : "Sur le téléphone");
+  $("status").textContent = notice || statusText(playing);
   $("play-icon").setAttribute("d", playing ? PAUSE : PLAY);
   $("play").setAttribute("aria-label", playing ? "Pause" : "Lecture");
   $("play").disabled = $("next").disabled = $("now").disabled = !track;
+  $("out-phone").setAttribute("aria-pressed", output === "phone");
+  $("out-discord").setAttribute("aria-pressed", output === "discord");
+  $("out-discord").disabled = output === "phone" && !remote.online;
 }
 
 function say(text) {
@@ -97,15 +119,24 @@ function next() {
   else start(upcoming);
 }
 
+/** Sur Discord, rien ne change tant que le bot n'est pas là pour obéir. */
+function canPlay() {
+  if (output === "phone" || remote.online) return true;
+  say("Le bot n’est pas connecté");
+  return false;
+}
+
 function skip() {
+  if (!canPlay()) return;
   remember();
   next();
 }
 
 /** Lance un morceau précis d'une ambiance, là où il s'était arrêté. */
 function pick(chosen, id) {
+  if (!canPlay()) return;
   if (chosen.url === track?.url) {
-    if (audio.paused) toggle();
+    if (!isPlaying()) toggle();
     return;
   }
   remember();
@@ -118,6 +149,12 @@ function pick(chosen, id) {
 
 function start(newTrack, time = positions[newTrack.url] ?? 0) {
   track = newTrack;
+  if (output === "discord") {
+    remote.play(track.url, time);
+    remember();
+    render();
+    return;
+  }
   pendingTime = time;
   audio.src = track.url;
   resume();
@@ -145,6 +182,7 @@ function choose(id) {
     openList(id); // la musique en cours continue jusqu'au choix
     return;
   }
+  if (!canPlay()) return;
   remember();
   mood = id;
   failures = 0;
@@ -156,10 +194,51 @@ function choose(id) {
 }
 
 function toggle() {
-  if (!track) return;
-  if (!audio.paused) audio.pause();
+  if (!track || !canPlay()) return;
+  if (output === "discord") {
+    if (remote.url !== track.url) start(track);
+    else if (remote.playing) remote.pause();
+    else remote.resume();
+    remember();
+    render();
+  } else if (!audio.paused) audio.pause();
   else if (audio.error) start(track);
   else resume();
+}
+
+/** Passe le son d'une sortie à l'autre, au même endroit du morceau. */
+function setOutput(target) {
+  if (target === output || (target === "discord" && !remote.online)) return;
+  const playing = isPlaying();
+  remember();
+  notice = "";
+  output = target;
+  if (target === "discord") {
+    audio.pause();
+    if (track) remote.play(track.url, positions[track.url] ?? 0, !playing);
+  } else {
+    remote.stop();
+    if (track) start(track);
+    if (!playing) audio.pause();
+  }
+  render();
+}
+
+/** Le bot a donné de ses nouvelles : l'appli se cale sur ce qu'il joue. */
+function syncRemote() {
+  // Appli rouverte en pleine partie : le bot joue déjà.
+  if (output === "phone" && remote.online && remote.playing && audio.paused) output = "discord";
+  if (output === "discord" && remote.url && remote.url !== track?.url) {
+    for (const [id, tracks] of Object.entries(moods)) {
+      const found = tracks.find((t) => t.url === remote.url);
+      if (!found || !cards.some((card) => card.id === id)) continue;
+      mood = id;
+      track = found;
+      deck = [];
+    }
+  }
+  if (output === "discord") remember();
+  render();
 }
 
 function progress({ url }) {
@@ -205,7 +284,7 @@ function groupButton(id, name, detail, current, onClick) {
 function fillList(id, group = "") {
   const all = tracksOf(id);
   const playing = all.find((t) => t.url === track?.url);
-  const state = audio.paused ? "En pause" : "En cours";
+  const state = isPlaying() ? "En cours" : "En pause";
   const groups = group ? [] : [...new Set(all.map((t) => t.group))].filter(Boolean).sort(compare);
 
   $("list-title").textContent = group ? capitalize(group) : label(id);
@@ -253,6 +332,7 @@ function openList(id, group) {
 
 function showLogin(message = "") {
   audio.pause();
+  remote.disconnect();
   $("list").close();
   $("app").hidden = true;
   $("login").hidden = false;
@@ -287,7 +367,8 @@ async function loadLibrary() {
     return false;
   }
   moods = data.moods;
-  render();
+  remote.connect();
+  syncRemote();
   return true;
 }
 
@@ -295,6 +376,8 @@ addEventListener("keydown", () => document.documentElement.classList.add("keyboa
 addEventListener("pointerdown", () => document.documentElement.classList.remove("keyboard"));
 
 for (const card of cards) card.addEventListener("click", () => choose(card.id));
+$("out-phone").addEventListener("click", () => setOutput("phone"));
+$("out-discord").addEventListener("click", () => setOutput("discord"));
 $("play").addEventListener("click", toggle);
 $("next").addEventListener("click", skip);
 $("now").addEventListener("click", () => {
@@ -310,17 +393,18 @@ $("list").addEventListener("click", (event) => {
 
 // Pas d'événement "ended" : chaque morceau tourne en boucle (attribut loop).
 audio.addEventListener("play", render);
-audio.addEventListener("pause", () => { if (!audio.error) remember(); render(); });
+audio.addEventListener("pause", () => { if (output === "phone" && !audio.error) remember(); render(); });
 audio.addEventListener("loadedmetadata", () => {
   if (pendingTime) audio.currentTime = pendingTime;
   pendingTime = null;
 });
 audio.addEventListener("timeupdate", () => {
-  if (pendingTime === null && Math.abs(audio.currentTime - (positions[track?.url] ?? 0)) > 5) remember();
+  if (output === "phone" && pendingTime === null && Math.abs(audio.currentTime - (positions[track?.url] ?? 0)) > 5) remember();
 });
-addEventListener("pagehide", () => { if (!audio.error) remember(); });
+addEventListener("pagehide", () => { if (output === "discord" || !audio.error) remember(); });
 audio.addEventListener("playing", () => { failures = 0; notice = ""; render(); });
 audio.addEventListener("error", async () => {
+  if (output !== "phone") return;
   const failed = track;
   failures++;
   // Recharger la liste repère aussi une session expirée ou une coupure réseau.
@@ -337,13 +421,15 @@ audio.addEventListener("error", async () => {
 
 if ("mediaSession" in navigator) {
   navigator.mediaSession.setActionHandler("play", toggle);
-  navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+  navigator.mediaSession.setActionHandler("pause", () => { if (isPlaying()) toggle(); });
   navigator.mediaSession.setActionHandler("nexttrack", skip);
 }
 
 // De nouveaux mp3 ont pu être ajoutés pendant que l'appli était en arrière-plan.
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && $("login").hidden) loadLibrary();
+  if (document.hidden || !$("login").hidden) return;
+  remote.reconnect(); // iOS coupe le lien en arrière-plan, parfois sans prévenir
+  loadLibrary();
 });
 
 $("login").addEventListener("submit", async (event) => {

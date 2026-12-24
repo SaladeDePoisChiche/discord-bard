@@ -16,18 +16,31 @@ class Track {
   #retry = null;
   #failures = 0;
   #closed = false;
+  #offset; // position de départ du passage en cours, en secondes
+  #played = 0; // octets joués depuis le début de ce passage
+  #ends = []; // octets restant à jouer avant chaque fin de fichier déjà décodée
 
-  constructor({ ffmpeg, input, volume = 1, onError }) {
+  paused = false;
+
+  constructor({ ffmpeg, input, volume = 1, time = 0, onError, onLoop }) {
     this.ffmpeg = ffmpeg;
     this.input = input;
     this.volume = volume;
     this.onError = onError;
-    this.#decode();
+    this.onLoop = onLoop;
+    this.#offset = time;
+    this.#decode(time);
   }
 
-  #decode() {
+  /** Position dans le morceau, en secondes. */
+  get position() {
+    return this.#offset + this.#played / SECOND;
+  }
+
+  #decode(from = 0) {
     const child = spawn(this.ffmpeg, [
       "-loglevel", "error", "-nostdin",
+      ...(from ? ["-ss", String(from)] : []),
       "-i", this.input,
       "-vn", "-f", "s16le", "-ar", "48000", "-ac", "2", "pipe:1",
     ], { stdio: ["ignore", "pipe", "pipe"] });
@@ -36,6 +49,8 @@ class Track {
     let message = "";
     child.stderr.on("data", (data) => { message = (message + data).slice(-500); });
     child.stdout.on("data", (data) => {
+      // Position de départ au-delà de la fin du fichier : on a repris au début.
+      if (!received && !from && !this.#played && !this.#ends.length) this.#offset = 0;
       received = true;
       this.#chunks.push(data);
       this.#size += data.length;
@@ -51,14 +66,16 @@ class Track {
         return;
       }
       // Fin du fichier : on le redécode aussitôt, l'avance masque la reprise.
-      if (received) this.#decode();
-      else this.#retry = setTimeout(() => this.#decode(), 300 * this.#failures);
+      if (received) {
+        this.#ends.push(this.#size);
+        this.#decode();
+      } else this.#retry = setTimeout(() => this.#decode(), 300 * this.#failures);
     });
   }
 
   /** Les 20 prochaines millisecondes, ou null si rien n'est encore prêt. */
   read() {
-    if (this.#size < FRAME_BYTES) return null;
+    if (this.paused || this.#size < FRAME_BYTES) return null;
     const frame = Buffer.allocUnsafe(FRAME_BYTES);
     let filled = 0;
     while (filled < FRAME_BYTES) {
@@ -69,6 +86,13 @@ class Track {
       else this.#chunks[0] = chunk.subarray(copied);
     }
     this.#size -= FRAME_BYTES;
+    this.#played += FRAME_BYTES;
+    this.#ends = this.#ends.map((left) => left - FRAME_BYTES);
+    if (this.#ends[0] <= 0) {
+      this.#played = -this.#ends.shift();
+      this.#offset = 0;
+      this.onLoop?.();
+    }
     if (this.#size < BUFFER_LOW) this.#process?.stdout.resume();
     return frame;
   }
@@ -96,9 +120,20 @@ export class Mixer extends Readable {
   }
 
   /** @param {string} name nom de la piste, par exemple « musique » ou « bruitage » */
-  play(name, input, { volume, onError } = {}) {
+  play(name, input, options = {}) {
     this.stop(name);
-    this.#tracks.set(name, new Track({ ffmpeg: this.ffmpeg, input, volume, onError }));
+    const track = new Track({ ffmpeg: this.ffmpeg, input, ...options });
+    track.paused = options.paused ?? false;
+    this.#tracks.set(name, track);
+  }
+
+  setPaused(name, paused) {
+    const track = this.#tracks.get(name);
+    if (track) track.paused = paused;
+  }
+
+  position(name) {
+    return this.#tracks.get(name)?.position ?? 0;
   }
 
   stop(name) {

@@ -2,7 +2,7 @@
 
 Musique d'ambiance pour parties de jeu de rôle : une carte par ambiance, une playlist de mp3 derrière chacune.
 
-- **V1** : lecture sur le téléphone (faite), puis sur Discord avec un bot (à venir).
+- **V1** : lecture sur le téléphone, ou sur Discord avec un bot.
 - **V2** : créer ses propres boutons, gérer les playlists, YouTube.
 - **V3** : bot hébergé en permanence sur un VPS.
 
@@ -18,17 +18,19 @@ Chaque modification de `main` est ensuite mise en ligne automatiquement.
 
 Dans le bucket, un dossier par ambiance : `taverne`, `ville`, `exploration`, `situations`, `combat`. Le nom du fichier sert de titre. Un sous-dossier crée un sous-genre dans la liste, par exemple `ville/Intérieur/Bibliothèque.mp3`. Formats : mp3, m4a, aac, wav, flac.
 
-## Bot Discord (essai)
+## Bot Discord
 
-Le bot tourne sur un Mac et rejoint le salon vocal où il y a du monde. Pour l'instant, il joue en boucle le premier mp3 du dossier `bot/musique`, sans lien avec l'appli.
+Le bot tourne sur un Mac, rejoint le salon vocal où il y a du monde et joue la musique du bucket. L'appli le commande avec le bouton « Discord ».
 
 1. Installer [Node.js](https://nodejs.org) (version LTS).
-2. Créer un bot sur le [portail Discord](https://discord.com/developers/applications) et copier son jeton.
-3. Mettre un mp3 dans `bot/musique`, puis double-cliquer sur `bot/Lancer le bot.command`.
+2. Créer un bot sur le [portail Discord](https://discord.com/developers/applications) et copier son jeton (page Bot, Reset Token).
+3. Double-cliquer sur `bot/Lancer le bot.command`.
 
-Le jeton est demandé au premier lancement et gardé dans `bot/.env`, jamais dans le dépôt. Pour le changer, supprimer ce fichier.
+L'adresse de l'appli, le code d'accès et le jeton sont demandés au premier lancement et gardés dans `bot/.env`, jamais dans le dépôt. Pour les changer, supprimer ce fichier.
 
-`npm test`, dans `bot/`, vérifie la boucle et le mélange des pistes.
+Le téléphone et le bot se parlent par un relais Cloudflare (`src/room.ts`). Le son va directement du bucket au bot, sans passer par le téléphone.
+
+`npm test`, dans `bot/`, vérifie la boucle, la reprise et le mélange des pistes.
 
 ## Développer
 

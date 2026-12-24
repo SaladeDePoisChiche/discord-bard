@@ -15,7 +15,9 @@ export class Voice {
   #busy = false;
   #again = false;
 
-  constructor(client, mixer) {
+  /** @param {() => void} onChange appelé quand le bot arrive dans un salon ou le quitte */
+  constructor(client, mixer, onChange) {
+    this.onChange = onChange;
     this.#client = client;
     this.#mixer = mixer;
     this.#player = createAudioPlayer({ behaviors: { noSubscriber: NoSubscriberBehavior.Pause } });
@@ -25,6 +27,12 @@ export class Voice {
     this.#player.play(createAudioResource(mixer, { inputType: StreamType.Raw }));
     this.#player.on(AudioPlayerStatus.Idle, () => console.error("Le son s'est arrêté. Relance le bot."));
     client.on(Events.VoiceStateUpdate, () => this.follow());
+  }
+
+  /** Nom du salon où le son sort, ou null. */
+  get channel() {
+    if (this.#connection?.state.status !== VoiceConnectionStatus.Ready) return null;
+    return this.#client.channels.cache.get(this.#connection.joinConfig.channelId)?.name ?? null;
   }
 
   #busiest() {
@@ -87,10 +95,13 @@ export class Voice {
         }
       }
     });
+    connection.on("stateChange", (before, after) => {
+      if (before.status !== after.status) this.onChange();
+    });
     connection.subscribe(this.#player);
     try {
       await entersState(connection, VoiceConnectionStatus.Ready, 20_000);
-      console.log("Connecté. La musique joue.");
+      console.log("Connecté au salon.");
     } catch {
       if (this.#connection !== connection) return;
       this.leave();
@@ -102,6 +113,7 @@ export class Voice {
     const connection = this.#connection;
     this.#connection = null;
     if (connection && connection.state.status !== VoiceConnectionStatus.Destroyed) connection.destroy();
+    this.onChange();
   }
 
   close() {

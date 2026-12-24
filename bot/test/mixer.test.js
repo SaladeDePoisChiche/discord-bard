@@ -86,3 +86,30 @@ test("un fichier abîmé est signalé, le flux reste silencieux", async () => {
   assert.ok(isSilent(await listen(mixer, 0.2)));
   mixer.destroy();
 });
+
+test("reprend à la position demandée, puis repart de zéro à chaque boucle", async () => {
+  const mixer = new Mixer(ffmpeg.path);
+  let loops = 0;
+  mixer.play("musique", low, { time: 1.5, onLoop: () => loops++ });
+  await wait(500);
+  await listen(mixer, 0.2);
+  assert.ok(Math.abs(mixer.position("musique") - 1.7) < 0.1, `position ${mixer.position("musique")}`);
+  await listen(mixer, 1);
+  assert.equal(loops, 1);
+  assert.ok(Math.abs(mixer.position("musique") - 0.7) < 0.15, `position ${mixer.position("musique")}`);
+  mixer.setPaused("musique", true);
+  const before = mixer.position("musique");
+  await listen(mixer, 0.2);
+  assert.ok(isSilent((await listen(mixer, 0.2)).subarray(-FRAME_BYTES)));
+  assert.ok(mixer.position("musique") - before < 0.05);
+  mixer.destroy();
+});
+
+test("une position au-delà de la fin reprend au début", async () => {
+  const mixer = new Mixer(ffmpeg.path);
+  mixer.play("musique", low, { time: 60 });
+  await wait(1200);
+  await listen(mixer, 0.4);
+  assert.ok(mixer.position("musique") < 1, `position ${mixer.position("musique")}`);
+  mixer.destroy();
+});
