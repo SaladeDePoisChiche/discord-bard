@@ -18,6 +18,18 @@ Chaque modification de `main` est ensuite mise en ligne automatiquement.
 
 Dans le bucket, un dossier par ambiance : `taverne`, `ville`, `exploration`, `situations`, `combat`. Le nom du fichier sert de titre. Un sous-dossier crée un sous-genre dans la liste, par exemple `ville/Intérieur/Bibliothèque.mp3`. Formats : mp3, m4a, aac, wav, flac.
 
+## Bot Discord (essai)
+
+Le bot tourne sur un Mac et rejoint le salon vocal où il y a du monde. Pour l'instant, il joue en boucle le premier mp3 du dossier `bot/musique`, sans lien avec l'appli.
+
+1. Installer [Node.js](https://nodejs.org) (version LTS).
+2. Créer un bot sur le [portail Discord](https://discord.com/developers/applications) et copier son jeton.
+3. Mettre un mp3 dans `bot/musique`, puis double-cliquer sur `bot/Lancer le bot.command`.
+
+Le jeton est demandé au premier lancement et gardé dans `bot/.env`, jamais dans le dépôt. Pour le changer, supprimer ce fichier.
+
+`npm test`, dans `bot/`, vérifie la boucle et le mélange des pistes.
+
 ## Développer
 
 ```sh
